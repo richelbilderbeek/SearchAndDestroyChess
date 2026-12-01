@@ -19,3 +19,9 @@
 ## v1.0
 
 ![SearchAndDestroyChess v1.0](SearchAndDestroyChess_1_0.png)
+
+## More screenshots
+
+![Search And Destroy Chess console, version 1.0](GameSearchAndDestroyChessConsole_1_0.png)
+
+![Search And Destroy Chess menu, version 2.1](GameSearchAndDestroyChessMenu_2_1.png)
