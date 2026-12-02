@@ -84,3 +84,6 @@ uppmax
 wordlist
 yml
 Ångström
+STL
+SearchAndDestroyChessConsole
+VCL

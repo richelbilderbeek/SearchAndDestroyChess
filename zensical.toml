@@ -12,6 +12,7 @@ nav = [
   "gameplay.md",
   "controls.md",
   "strategy.md",
+  { "History" = "history.md" },
 ]
 
 [project.theme]
