@@ -18,9 +18,11 @@ jobs:
           python-version: 3.x
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
+      # Build the WebAssembly version of the game, as on the website
+      - uses: mymindstorm/setup-emsdk@v14
+      - run: ./wasm/build.sh build_wasm
       - name: Smoke test in a browser
         run: |
-          cp pong_3d.pde docs/game/
-          (cd docs/game && python3 -m http.server 8000) &
+          (cd build_wasm && python3 -m http.server 8000) &
           sleep 2
           python3 .github/smoke_test.py
