@@ -13,7 +13,6 @@ enum piece_type
   rook
 };
 
-std::ostream& operator<<(std::ostream& os, const piece_type& type);
 
 #endif
  

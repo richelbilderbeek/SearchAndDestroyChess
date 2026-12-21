@@ -32,7 +32,7 @@ jobs:
       - name: Install Qt and other dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y qtbase5-dev qtmultimedia5-dev libboost-all-dev libsfml-dev
+          sudo apt-get install -y qtbase5-dev qtmultimedia5-dev libboost-all-dev libsfml-dev xvfb
 
 
       - name: Build the tests, with code coverage
@@ -44,14 +44,15 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          ./SearchAndDestroyChessConsoleTest
+          xvfb-run --auto-servernum ./SearchAndDestroyChessConsoleTest
 
-      - name: Measure code coverage
+      - name: Measure code coverage, fail if below 100%
         run: |
           pip install gcovr
-          gcovr --root . --exclude-directories build --exclude '.*_test\.cpp' --exclude '.*moc_.*' --exclude '.*qrc_.*' --exclude '.*ui_.*' --print-summary --xml coverage.xml
+          gcovr --root . --exclude-directories build --exclude '.*_test\.cpp' --exclude '.*moc_.*' --exclude '.*qrc_.*' --exclude '.*ui_.*' --exclude '.*\.moc' --exclude-noncode-lines --print-summary --xml coverage.xml --fail-under-line 100
 
       - name: Upload code coverage to Codecov
+        if: always()
         uses: codecov/codecov-action@v5
         with:
           files: coverage.xml

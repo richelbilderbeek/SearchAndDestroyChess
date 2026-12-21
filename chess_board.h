@@ -24,10 +24,7 @@ struct chess_board
   std::vector<std::vector<bool> > GetInSight(const piece_color color) const;
 
   std::vector<chess_move> GetAllValidMoves(const int x, const int y) const;
-  std::vector<chess_move> GetAllPossibleMoves(const piece_color whoseTurn) const;
 
-  void CoutPieces(const piece_color color) const;
-  void CoutSight(const piece_color color) const;
 
   bool IsGameOver() const;
   piece_color GetWinner() const;

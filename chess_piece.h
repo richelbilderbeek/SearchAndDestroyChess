@@ -26,6 +26,5 @@ struct chess_piece
 };
 
 bool operator==(const chess_piece& lhs, const chess_piece& rhs);
-std::ostream& operator<<(std::ostream& os, const chess_piece& piece);
 
 #endif

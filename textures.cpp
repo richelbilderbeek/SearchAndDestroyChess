@@ -44,12 +44,7 @@ const sf::Texture& textures::get_square(
   const piece_color c
 ) const
 {
-  switch (c)
-  {
-    case piece_color::white: return m_square_light;
-    case piece_color::black: return m_square_dark;
-  }
-  throw std::logic_error("textures::get_square");
+  return c == piece_color::white ? m_square_light : m_square_dark;
 }
 
 const sf::Texture& textures::get(
@@ -57,30 +52,16 @@ const sf::Texture& textures::get(
   const piece_color c
 ) const
 {
-  if (c == piece_color::white)
+  const bool white{c == piece_color::white};
+  switch(t)
   {
-    switch(t)
-    {
-      case bishop: return m_bw;
-      case king: return m_kw;
-      case knight: return m_nw;
-      case pawn: return m_pw;
-      case queen: return m_qw;
-      case rook: return m_rw;
-    }
+    case bishop: return white ? m_bw : m_bb;
+    case king: return white ? m_kw : m_kb;
+    case knight: return white ? m_nw : m_nb;
+    case pawn: return white ? m_pw : m_pb;
+    case queen: return white ? m_qw : m_qb;
+    default: break;
   }
-  else
-  {
-    assert(c == piece_color::black);
-    switch(t)
-    {
-      case bishop: return m_bb;
-      case king: return m_kb;
-      case knight: return m_nb;
-      case pawn: return m_pb;
-      case queen: return m_qb;
-      case rook: return m_rb;
-    }
-  }
-  throw std::logic_error("textures::get");
+  assert(t == rook);
+  return white ? m_rw : m_rb;
 }

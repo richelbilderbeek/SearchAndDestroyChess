@@ -5,7 +5,6 @@
 #include <iterator>
 #include "chess_piece.h"
 
-
 #include "chess_board.h"
 
 chess_board::chess_board()
@@ -51,22 +50,19 @@ bool chess_board::IsGameOver() const
 piece_color chess_board::GetWinner() const
 {
   assert(this->IsGameOver());
+  //The player that still has a king wins
   for (int y=0; y!=8; ++y)
   {
     for (int x=0; x!=8; ++x)
     {
       const chess_piece piece = m_pieces[y][x];
-      if (piece.GetType()==king)
+      if (!piece.IsNull() && piece.GetType() == king && piece.GetColor() == piece_color::white)
       {
-        if (piece.GetColor() == piece_color::white)
-          return piece_color::white;
-        else
-          return piece_color::black;
+        return piece_color::white;
       }
     }
   }
-  assert(!"Should not get here");
-  throw std::logic_error("Cannot find winner");
+  return piece_color::black;
 }
 
 bool chess_board::CanDoMove(const chess_move& move) const
@@ -237,80 +233,6 @@ const std::vector<std::vector<chess_piece> > chess_board::GetInitialSetup()
   return v;
 }
 
-//Color denotes the player who's turn it is, i.e. the player looking at the board
-void chess_board::CoutPieces(
-  const piece_color color) const
-{
-  const int yBegin = (color == piece_color::black ? 0 : 7);
-  const int yEnd   = (color == piece_color::black ? 8 : -1);
-  const int yStep  = (color == piece_color::black ? 1 : -1);
-  const int xBegin = (color == piece_color::white ? 0 : 7);
-  const int xEnd   = (color == piece_color::white ? 8 : -1);
-  const int xStep  = (color == piece_color::white ? 1 : -1);
-
-  if (color == piece_color::white)
-    std::cout << "   A  B  C  D  E  F  G  H " << std::endl;
-  else
-    std::cout << "   H  G  F  E  D  C  B  A " << std::endl;
-
-  for (int y=yBegin; y!=yEnd; y+=yStep)
-  {
-    std::cout << "  -------------------------" << std::endl;
-    std::cout << (y+1) << " ";
-    for (int x=xBegin; x!=xEnd; x+=xStep)
-    {
-      std::cout << "|" << m_pieces[y][x];
-    }
-    std::cout << "| " << (y+1) << std::endl;
-
-  }
-  std::cout << "  -------------------------" << std::endl;
-  if (color == piece_color::white)
-    std::cout << "   A  B  C  D  E  F  G  H " << std::endl;
-  else
-    std::cout << "   H  G  F  E  D  C  B  A " << std::endl;
-
-}
-
-//Color denotes the player who's turn it is, i.e. the player looking at the board
-void chess_board::CoutSight(
-  const piece_color color) const
-{
-  //
-  const std::vector<std::vector<bool> > inSight = this->GetInSight(color);
-
-  const int yBegin = (color == piece_color::black ? 0 : 7);
-  const int yEnd   = (color == piece_color::black ? 8 : -1);
-  const int yStep  = (color == piece_color::black ? 1 : -1);
-  const int xBegin = (color == piece_color::white ? 0 : 7);
-  const int xEnd   = (color == piece_color::white ? 8 : -1);
-  const int xStep  = (color == piece_color::white ? 1 : -1);
-
-  if (color == piece_color::white)
-    std::cout << "   A  B  C  D  E  F  G  H " << std::endl;
-  else
-    std::cout << "   H  G  F  E  D  C  B  A " << std::endl;
-
-  for (int y=yBegin; y!=yEnd; y+=yStep)
-  {
-    std::cout << "  -------------------------" << std::endl;
-    std::cout << (y+1) << " ";
-    for (int x=xBegin; x!=xEnd; x+=xStep)
-    {
-      std::cout << "|" << (inSight[y][x] ? m_pieces[y][x] : chess_piece() );
-    }
-    std::cout << "| " << (y+1) << std::endl;
-
-  }
-  std::cout << "  -------------------------" << std::endl;
-  if (color == piece_color::white)
-    std::cout << "   A  B  C  D  E  F  G  H " << std::endl;
-  else
-    std::cout << "   H  G  F  E  D  C  B  A " << std::endl;
-
-
-}
-
 std::vector<std::vector<bool>> chess_board::GetInSight(const piece_color color) const
 {
   std::vector<std::vector<bool>> inSight(8, std::vector<bool>(8,false));
@@ -409,29 +331,6 @@ bool chess_board::IsValidMove(const chess_move& move) const
   return std::find(std::begin(moves),std::end(moves), move) != std::end(moves);
 }
 
-std::vector<chess_move> chess_board::GetAllPossibleMoves(
-  const piece_color whoseTurn) const
-{
-  std::vector<chess_move> allMoves;
-  for (int y=0; y!=8; ++y)
-  {
-    for (int x=0; x!=8; ++x)
-    {
-      if (this->GetPiece(x,y).IsNull() == false 
-       && this->GetPiece(x,y).GetColor()==whoseTurn)
-      {
-        //Get all valid moves of this player's piece here
-        const std::vector<chess_move> thisPieceMoves = GetAllValidMoves(x,y);
-        //Append it to allMoves
-        std::copy(
-          thisPieceMoves.begin(),thisPieceMoves.end(),
-          std::back_inserter(allMoves));
-      }
-    }
-  }
-  return allMoves;
-}
-
 std::vector<chess_move> chess_board::GetAllValidMoves(
   const int x, const int y) const
 {
@@ -444,10 +343,10 @@ std::vector<chess_move> chess_board::GetAllValidMoves(
     case bishop: return GetAllValidMovesBishop(x,y);
     case rook  : return GetAllValidMovesRook(x,y);
     case queen : return GetAllValidMovesQueen(x,y);
-    case king  : return GetAllValidMovesKing(x,y);
+    default: break;
   }
-  assert(!"Should not get here");
-  throw std::logic_error("Unknown piece_type");
+  assert(piece.GetType() == king);
+  return GetAllValidMovesKing(x,y);
 }
 
 std::vector<chess_move> chess_board::GetAllValidMovesPawn(
@@ -854,7 +753,6 @@ std::vector<chess_move> chess_board::GetAllValidMovesQueen(
 
   std::vector<chess_move> moves;
 
-
   //+x +x
   for (int i=1; x+i<8 && y+i<8; ++i)
   {
@@ -1058,7 +956,6 @@ std::vector<chess_move> chess_board::GetAllValidMovesKing(
     }
   }
 
-
   //+0 +1
   if (y < 7)
   {
@@ -1099,7 +996,6 @@ std::vector<chess_move> chess_board::GetAllValidMovesKing(
     }
   }
 
-
   //-1 +0
   if (x > 0)
   {
@@ -1135,10 +1031,4 @@ std::vector<chess_move> chess_board::GetAllValidMovesKing(
 
   return moves;
 }
-
-
-
-
-
-
 

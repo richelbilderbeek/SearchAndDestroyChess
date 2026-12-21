@@ -1,12 +1,5 @@
-include($$PWD/ribi_classes/CppAbout/CppAbout.pri)
-include($$PWD/ribi_classes/CppFileIo/CppFileIo.pri)
-include($$PWD/ribi_classes/CppHelp/CppHelp.pri)
-include($$PWD/ribi_classes/CppMenuDialog/CppMenuDialog.pri)
 
 #Specific, console
-include($$PWD/ribi_classes/CppCanvas/CppCanvas.pri)
-include($$PWD/dot_matrix/DotMatrix.pri)
-include($$PWD/ribi_classes/CppTextCanvas/CppTextCanvas.pri)
 include(SearchAndDestroyChess.pri)
 include(SearchAndDestroyChessConsoleTest.pri)
 

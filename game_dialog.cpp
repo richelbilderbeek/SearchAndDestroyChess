@@ -278,12 +278,7 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
 void game_dialog::draw_player_won(sf::RenderWindow& window, const int player) const
 {
   assert(player == 1 || player == 2);
-  switch (player)
-  {
-    case 1: window.setTitle("Player 1 won"); break;
-    case 2: window.setTitle("Player 2 won"); break;
-    default: assert(!"Should not get here");
-  }
+  window.setTitle(player == 1 ? "Player 1 won" : "Player 2 won");
   sf::RectangleShape r(sf::Vector2f(m_window_width, m_window_height));
   r.setPosition(0,0);
   r.setFillColor(sf::Color(128,128,128));
