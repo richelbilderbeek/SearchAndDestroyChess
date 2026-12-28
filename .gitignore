@@ -35,3 +35,4 @@ build_wasm/
 searchanddestroychess_plugin_import.cpp
 Makefile
 Makefile.*
+itch_build
