@@ -18,6 +18,7 @@ nav = [
   "controls.md",
   "strategy.md",
   { "History" = "history.md" },
+  { "Devlog" = "devlog.md" },
 ]
 
 [project.theme]

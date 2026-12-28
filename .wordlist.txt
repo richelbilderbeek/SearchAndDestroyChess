@@ -87,3 +87,5 @@ yml
 STL
 SearchAndDestroyChessConsole
 VCL
+Devlog
+devlog
