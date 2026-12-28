@@ -32,3 +32,6 @@ oclint-0.10.3/
 site/
 SearchAndDestroyChess.pro.user.1f564f7
 build_wasm/
+searchanddestroychess_plugin_import.cpp
+Makefile
+Makefile.*

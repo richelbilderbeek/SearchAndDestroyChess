@@ -1,5 +1,6 @@
 #include "game_dialog.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <cassert>
@@ -47,18 +48,18 @@ void game_dialog::click_mouse(const int x, const int y)
     case game_state::start_turn: return;
   }
 
-  const int w = m_window_width;
-  const int h = m_window_height;
+  //The board is drawn with square tiles, see draw_game
+  const int block_size = std::min(m_window_width, m_window_height) / 8;
 
   if (m_game.get_whose_turn() == piece_color::white)
   {
-    m_cursor_x = 0 + (x / (w  / 8));
-    m_cursor_y = 7 - (y / (h / 8));
+    m_cursor_x = 0 + (x / block_size);
+    m_cursor_y = 7 - (y / block_size);
   }
   else
   {
-    m_cursor_x = 7 - (x / (w  / 8));
-    m_cursor_y = 0 + (y / (h / 8));
+    m_cursor_x = 7 - (x / block_size);
+    m_cursor_y = 0 + (y / block_size);
   }
 
   if (m_cursor_x < 0) m_cursor_x = 0;
@@ -169,11 +170,12 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
 
   const double block_width  = static_cast<double>(m_window_width) / 8.0;
   const double block_height = static_cast<double>(m_window_height) / 8.0;
-  const double scale_x = block_width / 129.0; //The images are 129x129
-  const double scale_y = block_height / 129.0; //The images are 129x129
+  const double block_size = std::min(block_width, block_height);
+  const double scale_x = block_size / 129.0; //The images are 129x129
+  const double scale_y = block_size / 129.0; //The images are 129x129
   //The CoordinatGetter transforms the coordinats of the board,
   //according to the player whose turn it is
-  const coordinat_getter coordinatGetter ( m_game.get_whose_turn());
+  const coordinat_getter coordinatGetter(m_game.get_whose_turn());
 
   //Draw squares, question marks and pieces
   {
@@ -191,8 +193,8 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
         sf::Sprite sprite;
         sprite.setTexture(t);
         sprite.setPosition(
-          ( coordinatGetter.get_x(x) + 0 ) * block_width,
-          ( coordinatGetter.get_y(y) + 0 ) * block_width
+          ( coordinatGetter.get_x(x) + 0 ) * block_size,
+          ( coordinatGetter.get_y(y) + 0 ) * block_size
         );
         sprite.setScale( sf::Vector2f(scale_x, scale_y) );
         window.draw(sprite);
@@ -205,12 +207,14 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
       for (int x=0; x!=8; ++x)
       {
         //If there is nothing, t will be transparent :-)
-        const sf::Texture& t = get_texture(inSight[y][x],board.GetPiece(x,y));
+        bool is_in_sight = inSight[y][x];
+        if (!m_options.has_fog_of_war(get_whose_turn())) is_in_sight = true;
+        const sf::Texture& t = get_texture(is_in_sight, board.GetPiece(x,y));
         sf::Sprite sprite;
         sprite.setTexture(t);
         sprite.setPosition(
-          ( coordinatGetter.get_x(x) + 0 ) * block_width,
-          ( coordinatGetter.get_y(y) + 0 ) * block_width
+          ( coordinatGetter.get_x(x) + 0 ) * block_size,
+          ( coordinatGetter.get_y(y) + 0 ) * block_size
         );
         sprite.setScale( sf::Vector2f(scale_x, scale_y) );
         window.draw(sprite);
@@ -223,11 +227,11 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
   {
     {
       //Draw selection cursor
-      sf::RectangleShape s(sf::Vector2f(block_width, block_height));
+      sf::RectangleShape s(sf::Vector2f(block_size, block_size));
       s.setPosition(
         sf::Vector2f(
-          (coordinatGetter.get_x(m_select_x) + 0) * block_width ,
-          (coordinatGetter.get_y(m_select_y) + 0) * block_height
+          (coordinatGetter.get_x(m_select_x) + 0) * block_size,
+          (coordinatGetter.get_y(m_select_y) + 0) * block_size
         )
       );
       s.setOutlineThickness(8);
@@ -248,12 +252,12 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
         possibleMove != lastMove;
         ++possibleMove)
       {
-        sf::RectangleShape s(sf::Vector2f(block_width, block_height));
+        sf::RectangleShape s(sf::Vector2f(block_size, block_size));
         s.setFillColor(sf::Color(0,0,128,128));
         s.setPosition(
           sf::Vector2f(
-            (coordinatGetter.get_x(possibleMove->x2) + 0) * block_width,
-            (coordinatGetter.get_y(possibleMove->y2) + 0) * block_height
+            (coordinatGetter.get_x(possibleMove->x2) + 0) * block_size,
+            (coordinatGetter.get_y(possibleMove->y2) + 0) * block_size
           )
         );
         window.draw(s);
@@ -262,11 +266,11 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
   }
 
   //Draw cursor
-  sf::RectangleShape s(sf::Vector2f(block_width, block_height));
+  sf::RectangleShape s(sf::Vector2f(block_size, block_size));
   s.setPosition(
     sf::Vector2f(
-      (coordinatGetter.get_x(m_cursor_x) + 0) * block_width,
-      (coordinatGetter.get_y(m_cursor_y) + 0) * block_height
+      (coordinatGetter.get_x(m_cursor_x) + 0) * block_size,
+      (coordinatGetter.get_y(m_cursor_y) + 0) * block_size
     )
   );
   s.setOutlineThickness(4);
