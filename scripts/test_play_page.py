@@ -17,31 +17,36 @@ import numpy
 from playwright.sync_api import sync_playwright
 
 TIMEOUT_SECS = 60
-MAX_DIFFERENCE = 12
+MAX_DIFFERENCE = 15
+
+
+def blur(picture):
+    """A browser may draw a picture half a pixel off: make this matter less"""
+    return cv2.GaussianBlur(picture, (7, 7), 2)
 
 
 def find(shot, name, size):
     """Get the columns and rows of the squares with this picture."""
     picture = cv2.imread(f"Sprites/{name}.png", cv2.IMREAD_UNCHANGED)
+    mask = numpy.ones(picture.shape[:2], numpy.uint8)
     if picture.shape[2] == 4:
         mask = (picture[:, :, 3] > 250).astype(numpy.uint8)
-    else:
-        mask = numpy.ones(picture.shape[:2], numpy.uint8)
-    picture = cv2.resize(picture[:, :, :3], (size, size),
-                         interpolation=cv2.INTER_AREA)
+    picture = blur(cv2.resize(picture[:, :, :3], (size, size),
+                              interpolation=cv2.INTER_AREA))
     mask = cv2.resize(mask, (size, size), interpolation=cv2.INTER_NEAREST)
     # Outlines are drawn at the edges of the squares
     edge = size // 8
     mask[:edge], mask[-edge:], mask[:, :edge], mask[:, -edge:] = 0, 0, 0, 0
-    squares = []
-    for row in range(8):
-        for column in range(8):
-            top, left = row * size, column * size
-            square = shot[top:top + size, left:left + size]
-            difference = cv2.absdiff(square, picture)[mask > 0].mean()
-            if difference < MAX_DIFFERENCE:
-                squares.append((column, row))
-    return squares
+    mask = cv2.erode(mask, numpy.ones((5, 5), numpy.uint8))
+    border = cv2.copyMakeBorder(blur(shot), 1, 1, 1, 1, cv2.BORDER_REPLICATE)
+
+    def get_difference(left, top):
+        square = border[top:top + size, left:left + size]
+        return cv2.absdiff(square, picture)[mask > 0].mean()
+
+    return [(column, row) for row in range(8) for column in range(8)
+            if min(get_difference(column * size + x, row * size + y)
+                   for x in range(3) for y in range(3)) < MAX_DIFFERENCE]
 
 
 def main():
