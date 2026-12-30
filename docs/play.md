@@ -1,20 +1,14 @@
-# Play
+# Play SearchAndDestroyChess
 
-Play Search And Destroy Chess in your browser!
+This is a game for two players at one computer:
+take turns and look away during the turn of the other player.
 
-This is a two-player game on one computer:
-take turns and do not look at the screen
-during the turn of your opponent.
+<!-- markdownlint-disable MD033 --><!-- Need HTML here -->
 
-<!-- markdownlint-disable MD033 --><!-- The game is embedded using HTML -->
-<iframe src="game/index.html" title="Search And Destroy Chess" style="width: 100%; max-width: 660px; aspect-ratio: 1 / 1.08; border: 0;"></iframe>
+<iframe src="game/searchanddestroychess.html" title="Search And Destroy Chess" width="640" height="640" scrolling="no" style="border: 0; max-width: 100%"></iframe>
 
-<a href="game/index.html" target="_blank">Open the game in a separate window</a>
 <!-- markdownlint-enable MD033 -->
 
-- Click on the board or press `Enter` to start your turn
-- See [controls](controls.md) for the keyboard controls
-
-This version is built from the same C++ code as the desktop version,
-compiled to WebAssembly using
-[Emscripten](https://emscripten.org/).
+- Press `Enter` or click to start your turn
+- See [the controls](controls.md) for all the keys
+- See [the rules](rules.md) for what is different from chess

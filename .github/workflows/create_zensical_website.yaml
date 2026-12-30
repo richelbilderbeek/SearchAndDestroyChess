@@ -3,18 +3,24 @@ name: Create Zensical website
 
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
     paths:
+      - .github/workflows/build_game.yaml
       - .github/workflows/create_zensical_website.yaml
-      - 'docs/**'
-      - zensical.toml
       - '*.cpp'
       - '*.h'
+      - '*.png'
       - 'Sprites/**'
-      - 'wasm/**'
-  workflow_dispatch:
+      - '*.pro'
+      - '*.qrc'
+      - '*.ui'
+      - '*.svg'
+      - 'debian/**'
+      - 'docs/**'
+      - zensical.toml
 
 permissions:
   contents: read
@@ -22,7 +28,11 @@ permissions:
   id-token: write
 
 jobs:
+  build_game:
+    uses: ./.github/workflows/build_game.yaml
+
   create_zensical_website:
+    needs: build_game
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -30,16 +40,25 @@ jobs:
     steps:
       - uses: actions/configure-pages@v5
       - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: searchanddestroychess_wasm
+          path: docs/game
+      - uses: actions/download-artifact@v4
+        with:
+          name: searchanddestroychess_windows
+          path: searchanddestroychess_windows
+      - run: zip -r docs/searchanddestroychess_windows.zip searchanddestroychess_windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: searchanddestroychess_debian
+          path: docs
       - uses: actions/setup-python@v5
         with:
           python-version: 3.x
       - run: pip install zensical
       - run: zensical build --clean --strict
-      # Build the WebAssembly version of the game, played on the 'Play' page
-      - uses: mymindstorm/setup-emsdk@v14
-      - run: ./wasm/build.sh site/game
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v4

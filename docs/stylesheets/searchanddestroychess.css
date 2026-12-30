@@ -1,0 +1,90 @@
+/* The theme of the website matches the theme of the game:
+   the wood of its board and the question marks of its fog */
+
+:root {
+  --md-primary-fg-color: #8a4a1c;
+  --md-primary-fg-color--light: #d99254;
+  --md-primary-fg-color--dark: #5e3010;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-accent-fg-color: #0000ff;
+}
+
+/* A board, seen from its side */
+.md-header,
+.md-footer {
+  background: #8a4a1c;
+}
+
+.md-footer-meta {
+  background: #5e3010;
+}
+
+.md-nav__item .md-nav__link--active {
+  color: #8a4a1c;
+  font-weight: bold;
+}
+
+.md-content__inner.md-typeset a:not(.headerlink):not(.md-content__button) {
+  color: #8a4a1c;
+  text-decoration: underline;
+}
+
+.md-content__inner.md-typeset a:not(.headerlink):not(.md-content__button):hover {
+  color: #0000ff;
+}
+
+/* The title is in the fog, that is at both sides of the board */
+.md-typeset h1 {
+  background:
+    url("../qm.png") left center / auto 100% no-repeat,
+    url("../qm.png") right center / auto 100% no-repeat,
+    rgb(204 204 204);
+  color: #000;
+  font-weight: bold;
+  min-height: 3.4rem;
+  padding: 0.8rem 4rem;
+  text-align: center;
+}
+
+@media (max-width: 45em) {
+  .md-typeset h1 {
+    font-size: 1.1rem;
+    min-height: 2.4rem;
+    padding: 0.7rem 2.6rem 0.5rem;
+  }
+}
+
+/* A row of the board */
+.md-typeset h2 {
+  background:
+    repeating-linear-gradient(90deg, #d99254 0 0.5rem, #f6d8ab 0.5rem 1rem)
+    left bottom / 100% 0.25rem no-repeat;
+  padding-bottom: 0.4rem;
+}
+
+/* The bullets are the light and dark squares of the board */
+.md-typeset ul:not([class]) > li {
+  list-style: none;
+  position: relative;
+}
+
+.md-typeset ul:not([class]) > li::before {
+  background: url("../l.png") center / cover no-repeat;
+  content: "";
+  height: 0.5rem;
+  left: -0.9rem;
+  outline: 0.05rem solid #8a4a1c;
+  position: absolute;
+  top: 0.42rem;
+  width: 0.5rem;
+}
+
+.md-typeset ul:not([class]) > li:nth-child(2n)::before {
+  background-image: url("../d.png");
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #8a4a1c;
+  color: #fff;
+}

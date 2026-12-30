@@ -36,3 +36,22 @@ searchanddestroychess_plugin_import.cpp
 Makefile
 Makefile.*
 itch_build
+/docs/searchanddestroychess.deb
+
+# Generated when building the Debian package
+/debian/.debhelper/
+/debian/searchanddestroychess/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.substvars
+*.gcda
+*.gcno
+/searchanddestroychess
+/searchanddestroychess_test
+/docs/searchanddestroychess_windows.zip
+moc_*
+qrc_*
+.qmake.stash
+/build/
+__pycache__/
+/docs/game/

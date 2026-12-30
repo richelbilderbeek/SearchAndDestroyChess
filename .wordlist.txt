@@ -89,3 +89,17 @@ SearchAndDestroyChessConsole
 VCL
 Devlog
 devlog
+GPL
+GoatCounter
+README
+Debian
+Ubuntu
+richelbilderbeek
+unzip
+searchanddestroychess
+Qt
+WASD
+pre
+CppBuilder
+joystick
+joysticks

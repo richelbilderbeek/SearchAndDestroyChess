@@ -1,7 +1,0 @@
-#!/bin/bash
-
-cd ..
-
-if [ ! -d ConnectThree ]; then
-  git clone -b develop https://github.com/richelbilderbeek/ConnectThree
-fi

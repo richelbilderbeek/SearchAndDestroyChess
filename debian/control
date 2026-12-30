@@ -1,0 +1,19 @@
+Source: searchanddestroychess
+Section: games
+Priority: optional
+Maintainer: Richèl Bilderbeek <richel@richelbilderbeek.nl>
+Build-Depends: debhelper-compat (= 13), qt6-base-dev
+Standards-Version: 4.6.2
+Homepage: https://richelbilderbeek.github.io/SearchAndDestroyChess/
+Vcs-Git: https://github.com/richelbilderbeek/SearchAndDestroyChess.git
+Vcs-Browser: https://github.com/richelbilderbeek/SearchAndDestroyChess
+Rules-Requires-Root: no
+
+Package: searchanddestroychess
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: qt6-qpa-plugins, qt6-wayland
+Description: chess with a fog of war
+ Two players take turns at one computer. A player only sees the squares
+ where his/her pieces can move to. Capture the king of the other player
+ to win.

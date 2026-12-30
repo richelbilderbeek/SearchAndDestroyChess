@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SearchAndDestroyChess
+GenericName=Chess with a fog of war
+Comment=Capture the king in the fog
+Exec=/usr/games/searchanddestroychess
+Icon=searchanddestroychess
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=chess;fog;war;kriegspiel;dark;strategy;board;

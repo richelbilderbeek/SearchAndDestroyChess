@@ -1,0 +1,200 @@
+# Build the Linux, Debian, Windows and WebAssembly versions of the game
+#
+# All versions are uploaded as artifacts of this workflow.
+# This workflow is also called by create_zensical_website.yaml,
+# which puts the WebAssembly, Debian and Windows versions on the website.
+name: Build game
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+env:
+  # A version of Qt only works with one version of Emscripten, see
+  # https://doc.qt.io/qt-6/wasm.html#installing-emscripten
+  QT_VERSION: 6.8.3
+  EMSCRIPTEN_VERSION: 3.1.56
+
+jobs:
+  build_desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      - run: qmake SearchAndDestroyChess.pro
+      - run: make --silent
+
+      - name: The game must start and keep running
+        run: |
+          status=0
+          QT_QPA_PLATFORM=offscreen timeout 5 ./searchanddestroychess || status=$?
+          test "${status}" -eq 124
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: searchanddestroychess_desktop
+          path: searchanddestroychess
+          if-no-files-found: error
+
+  # Built on the oldest supported system, as the package
+  # also works on systems with newer versions of Qt
+  build_debian:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: sudo apt-get update
+      - run: sudo apt-get install --yes build-essential debhelper desktop-file-utils lintian qt6-base-dev
+
+      - run: desktop-file-validate debian/searchanddestroychess.desktop
+      - run: dpkg-buildpackage --build=binary --no-sign
+
+      - name: Check the package for mistakes
+        run: lintian --fail-on error,warning ../searchanddestroychess_*_amd64.deb
+
+      - name: Give the package a name without its version
+        run: cp ../searchanddestroychess_*_amd64.deb searchanddestroychess.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: searchanddestroychess_debian
+          path: searchanddestroychess.deb
+          if-no-files-found: error
+
+  test_debian:
+    needs: build_debian
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["debian:13", "ubuntu:24.04", "ubuntu:26.04"]
+    container: ${{ matrix.system }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: searchanddestroychess_debian
+
+      - run: apt-get update
+
+      - name: The package must install
+        run: apt-get install --yes ./searchanddestroychess.deb
+
+      - run: apt-get install --yes xauth xvfb
+
+      - name: The installed game must run on a screen
+        shell: bash
+        run: |
+          status=0
+          QT_QPA_PLATFORM=xcb xvfb-run --auto-servernum timeout 5 /usr/games/searchanddestroychess || status=$?
+          test "${status}" -eq 124
+
+      - name: The package must uninstall
+        shell: bash
+        run: |
+          apt-get remove --yes searchanddestroychess
+          test ! -e /usr/games/searchanddestroychess
+
+  build_windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - run: qmake SearchAndDestroyChess.pro
+      - run: nmake /nologo
+
+      - name: Collect the files needed to run the game
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory searchanddestroychess_windows
+          Copy-Item release/searchanddestroychess.exe searchanddestroychess_windows/
+          windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw searchanddestroychess_windows/searchanddestroychess.exe
+          Get-ChildItem "$env:VCToolsRedistDir/x64/Microsoft.VC*.CRT/*.dll" | Copy-Item -Destination searchanddestroychess_windows/
+
+      - name: The game must start and keep running without Qt being installed
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH -ErrorAction Ignore
+          $game = Start-Process -PassThru -FilePath searchanddestroychess_windows/searchanddestroychess.exe
+          Start-Sleep -Seconds 5
+          if ($game.HasExited) { exit 1 }
+          Stop-Process -Id $game.Id
+          Get-ChildItem searchanddestroychess_windows -Name
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: searchanddestroychess_windows
+          path: searchanddestroychess_windows
+          if-no-files-found: error
+
+  build_wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: all_os
+          target: wasm
+          arch: wasm_singlethread
+          cache: true
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSCRIPTEN_VERSION }}
+
+      - run: qmake SearchAndDestroyChess.pro
+      - run: make --silent
+
+      - name: Collect the files needed to run the game
+        run: |
+          mkdir wasm
+          cp searchanddestroychess.html searchanddestroychess.js searchanddestroychess.wasm qtloader.js qtlogo.svg wasm/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: searchanddestroychess_wasm
+          path: wasm
+          if-no-files-found: error
+
+  test_play_page:
+    needs: build_wasm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: searchanddestroychess_wasm
+          path: docs/game
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.x
+
+      - run: pip install opencv-python-headless playwright zensical
+      - run: playwright install --with-deps chromium
+      - run: zensical build --clean --strict
+
+      - name: Play the game on the website
+        run: |
+          python -m http.server 8000 --directory site &
+          sleep 1
+          python scripts/test_play_page.py http://localhost:8000/play/

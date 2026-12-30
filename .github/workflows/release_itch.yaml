@@ -1,26 +1,32 @@
 # Upload the version of SearchAndDestroyChess that is playable in a web browser
 # to https://richelbilderbeek.itch.io/searchanddestroychess
 #
+# The web version is built by the 'Build game' workflow:
+# this workflow uploads it after that workflow succeeds on the main branch.
+#
 # Needs the repository secret BUTLER_API_KEY,
 # from https://itch.io/user/settings/api-keys
 name: Release to itch.io
 
 on:
   workflow_dispatch:
-  push:
+  workflow_run:
+    workflows:
+      - Build game
     branches:
       - main
-    paths:
-      - .github/workflows/release_itch.yaml
-      - '*.cpp'
-      - '*.h'
-      - 'wasm/**'
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: read
 
 jobs:
   release_itch:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
       - name: Check that the itch.io API key is set
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
@@ -29,9 +35,17 @@ jobs:
             echo "::error::Add the repository secret BUTLER_API_KEY"
             exit 1
           fi
-      - uses: mymindstorm/setup-emsdk@v14
-      - name: Build the game
-        run: ./wasm/build.sh itch_build
+      - name: Download the web version of the game
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list -R "$GITHUB_REPOSITORY" -w build_game.yaml -b main -s success -L 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n searchanddestroychess_wasm -D itch_build
+          cp itch_build/searchanddestroychess.html itch_build/index.html
+          ls itch_build
       - name: Install butler
         run: |
           curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default

@@ -1,5 +1,25 @@
 # History
 
+## Version 4.0
+
+2026-12-30.
+
+- The board shows who is next and, at the end, who has won.
+  Then, one can play again
+- The game can be played with the mouse only
+- A player can only castle with his/her own rook, that has never moved
+- Only a pawn can be captured en passant: this was also possible
+  with a queen or rook that moved to the same square
+- When a player cannot do any move, the game is a draw
+- The window can be resized
+- There is a Windows version and a Debian package
+- The game uses Qt instead of SFML, so that the same program
+  runs on the desktop and in the browser.
+  Qt has no joysticks, so the game cannot be played with these anymore.
+  See [the last code that uses SFML](https://github.com/richelbilderbeek/SearchAndDestroyChess/tree/844245013d3303a42e60d6a8e06cb84858907b6a)
+
+## Older versions
+
 There is also a VCL version of SearchAndDestroyChess called
 [SearchAndDestroyChess (VCL)](https://richelbilderbeek.github.io/SearchAndDestroyChessVcl/).
 

@@ -9,10 +9,17 @@ extra_javascript = [
   "javascripts/goatcounter.js",
 ]
 
+# The theme of the website matches the theme of the game
+extra_css = [
+  "stylesheets/searchanddestroychess.css",
+]
+
 nav = [
   { "Start" = "README.md"},
   "play.md",
-  "screenshots/README.md",
+  { "Screenshots" = "screenshots.md" },
+  { "Requirements" = "requirements.md" },
+  "build.md",
   "rules.md",
   "gameplay.md",
   "controls.md",
@@ -24,7 +31,7 @@ nav = [
 [project.theme]
 # https://zensical.org/docs/setup/basics/?h=theme#theme-variant
 variant = "classic"
-palette.primary = "black"
+palette.primary = "custom"
 
 favicon = "qm.png"
 logo = "qm.png"

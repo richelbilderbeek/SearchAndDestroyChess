@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=qmake6
+
+# There is also a project file for the tests
+override_dh_auto_configure:
+	dh_auto_configure -- SearchAndDestroyChess.pro
+
+override_dh_auto_install:
+	install -D searchanddestroychess debian/searchanddestroychess/usr/games/searchanddestroychess
+	install -D -m 644 debian/searchanddestroychess.desktop debian/searchanddestroychess/usr/share/applications/searchanddestroychess.desktop
+	install -D -m 644 Sprites/qm.png debian/searchanddestroychess/usr/share/icons/hicolor/scalable/apps/searchanddestroychess.svg
+
+# Some systems name the same Qt libraries with t64, others without: accept both
+override_dh_shlibdeps:
+	dh_shlibdeps
+	sed -i -E "s/(libqt6[a-z]+6)t64( \([^)]*\))/\1t64\2 | \1\2/g" debian/searchanddestroychess.substvars

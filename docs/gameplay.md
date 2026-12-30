@@ -1,15 +1,19 @@
 # Gameplay
 
-The first screen will be the `Press enter to start the next turn` screen.
-Here, (the person playing) white has to assure black is looking away.
-If black is looking away, white presses enter.
-White can do a move like regular chess now.
+At first, the board is hidden.
+White assures that black is looking away,
+then presses `Enter` or clicks to start his/her turn.
+White can do a move like in regular chess now.
 
-When white has done his/her move, the `Press enter to start the next turn` screen pops up again.
-Now, black has to assure white is looking away.
-If white is looking away, black presses enter.
-Black can do a move like regular chess now.
+When white has done a move, the board is hidden again.
+Now, black assures that white is looking away,
+then presses `Enter` or clicks.
+Black can do a move like in regular chess now.
 
-Repeat this until a player can capture the king of the opponent.
-Then, it is common to show the opponent he/she will be captured, so he/she
-can see the position of the winning player his/her pieces.
+![The board is hidden before each turn](screenshots/SearchAndDestroyChessTurn_4_0.png)
+
+Repeat this until a player captures the king of the other player.
+Then, the whole board is shown,
+so that both players can see where all the pieces are.
+
+![The winner](screenshots/SearchAndDestroyChessWinner_4_0.png)

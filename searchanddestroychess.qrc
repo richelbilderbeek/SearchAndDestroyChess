@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/images">
+        <file alias="bb.png">Sprites/bb.png</file>
+        <file alias="bw.png">Sprites/bw.png</file>
+        <file alias="d.png">Sprites/d.png</file>
+        <file alias="kb.png">Sprites/kb.png</file>
+        <file alias="kw.png">Sprites/kw.png</file>
+        <file alias="l.png">Sprites/l.png</file>
+        <file alias="nb.png">Sprites/nb.png</file>
+        <file alias="nw.png">Sprites/nw.png</file>
+        <file alias="pb.png">Sprites/pb.png</file>
+        <file alias="pw.png">Sprites/pw.png</file>
+        <file alias="qb.png">Sprites/qb.png</file>
+        <file alias="qm.png">Sprites/qm.png</file>
+        <file alias="qw.png">Sprites/qw.png</file>
+        <file alias="rb.png">Sprites/rb.png</file>
+        <file alias="rw.png">Sprites/rw.png</file>
+    </qresource>
+</RCC>
