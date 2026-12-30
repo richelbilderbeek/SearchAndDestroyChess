@@ -997,6 +997,14 @@ private slots:
     }
   }
 
+  /// Tests R7.9: The game's code coverage is displayed as a badge in the root `README.md` file
+  void readme_shows_code_coverage_badge()
+  {
+    const QString readme{read("README.md")};
+    QVERIFY(readme.contains("codecov.io/gh/richelbilderbeek/"));
+    QVERIFY(readme.contains("badge.svg"));
+  }
+
   /// Tests R8.1: There is a Zensical website about the game, that is updated by a CI script
   void website_is_updated_by_ci()
   {
