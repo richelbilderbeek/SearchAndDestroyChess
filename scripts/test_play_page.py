@@ -8,6 +8,7 @@ White moves a pawn with the mouse, after which the board is hidden again.
 Then, black starts his/her turn with the keyboard and removes the fog:
 the pawn of white must be seen.
 """
+import base64
 import sys
 import time
 
@@ -64,7 +65,11 @@ def main():
                 squares = find(shot, name, size)
                 if is_good(shot, squares):
                     break
-                assert time.time() < deadline, f"No {what}, but {squares}"
+                if time.time() > deadline:
+                    # To see what went wrong, convert this text to a picture
+                    small = cv2.resize(shot, (320, 320))
+                    print(base64.b64encode(cv2.imencode(".jpg", small)[1]))
+                    raise AssertionError(f"No {what}, but {squares}")
                 time.sleep(0.1)
             assert not errors, errors
             print(f"  {squares}")
