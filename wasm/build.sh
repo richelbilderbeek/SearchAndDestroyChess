@@ -22,6 +22,7 @@ em++ -std=c++17 -O2 \
   chess_piece.cpp \
   coordinat_getter.cpp \
   game.cpp \
+  game_options.cpp \
   piece_color.cpp \
   piece_type.cpp \
   wasm/main_wasm.cpp \

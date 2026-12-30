@@ -66,6 +66,29 @@ BOOST_AUTO_TEST_CASE(sadchess_coordinates_can_be_shown_and_hidden)
   BOOST_CHECK(!d.get_options().shows_coordinates());
 }
 
+BOOST_AUTO_TEST_CASE(sadchess_fog_can_be_removed_per_player)
+{
+  sf::RenderWindow window(sf::VideoMode(640, 640), "test");
+  game_dialog d(640, 640);
+  d.add_command(command::ok);
+  d.tick();
+  BOOST_CHECK(d.get_options().has_fog_of_war(piece_color::white));
+  BOOST_CHECK(d.get_options().has_fog_of_war(piece_color::black));
+  d.add_command(command::toggle_fog); //White has the first turn
+  d.tick();
+  BOOST_CHECK(!d.get_options().has_fog_of_war(piece_color::white));
+  BOOST_CHECK(d.get_options().has_fog_of_war(piece_color::black));
+  d.draw(window);
+  d.add_command(command::toggle_fog);
+  d.tick();
+  BOOST_CHECK(d.get_options().has_fog_of_war(piece_color::white));
+
+  game_options options;
+  options.toggle_fog_of_war(piece_color::black);
+  BOOST_CHECK(options.has_fog_of_war(piece_color::white));
+  BOOST_CHECK(!options.has_fog_of_war(piece_color::black));
+}
+
 BOOST_AUTO_TEST_CASE(sadchess_dialog_is_played_with_mouse_and_commands)
 {
   std::srand(42);

@@ -452,6 +452,9 @@ void game_dialog::process_command(const command c)
     case command::toggle_coordinates:
       m_options.toggle_coordinates();
       break;
+    case command::toggle_fog:
+      m_options.toggle_fog_of_war(m_game.get_whose_turn());
+      break;
   }
 }
 

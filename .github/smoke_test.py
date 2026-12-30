@@ -32,6 +32,13 @@ with sync_playwright() as p:
     page.keyboard.press("c")
     time.sleep(0.5)
     without_coordinates = canvas.screenshot()
+    # Remove the fog and bring it back
+    page.keyboard.press("f")
+    time.sleep(0.5)
+    without_fog = canvas.screenshot()
+    page.keyboard.press("f")
+    time.sleep(0.5)
+    with_fog = canvas.screenshot()
     # Select a pawn of white, then move it forward
     square = box["width"] / 8
     page.mouse.click(box["x"] + 4.5 * square, box["y"] + 6.5 * square)
@@ -49,6 +56,10 @@ if after_start == with_coordinates:
     sys.exit("Pressing C did not show the coordinates")
 if after_start != without_coordinates:
     sys.exit("Pressing C again did not hide the coordinates")
+if after_start == without_fog:
+    sys.exit("Pressing F did not remove the fog")
+if after_start != with_fog:
+    sys.exit("Pressing F again did not bring back the fog")
 if after_start == after_move:
     sys.exit("Moving a pawn did not change the game")
 print("OK")

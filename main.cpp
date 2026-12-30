@@ -37,6 +37,7 @@ int main()
         case sf::Event::KeyPressed:
           //Use the event, so that holding the key toggles only once
           if (event.key.code == sf::Keyboard::C) g.add_command(command::toggle_coordinates);
+          if (event.key.code == sf::Keyboard::F) g.add_command(command::toggle_fog);
           break;
         default:
           break;

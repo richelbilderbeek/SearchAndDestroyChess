@@ -19,6 +19,7 @@
 #include "../command.h"
 #include "../coordinat_getter.h"
 #include "../game.h"
+#include "../game_options.h"
 #include "../game_state.h"
 
 extern "C" void redraw();
@@ -94,7 +95,7 @@ struct web_game
   int cursor_y{3};
   int select_x{-1};
   int select_y{-1};
-  bool shows_coordinates{false};
+  game_options options;
   std::string last_status;
 };
 
@@ -229,7 +230,8 @@ void process_command(const command c)
     case command::up: g->cursor_y += d; break;
     case command::select: do_select(g->cursor_x, g->cursor_y); break;
     case command::ok: break;
-    case command::toggle_coordinates: g->shows_coordinates = !g->shows_coordinates; break;
+    case command::toggle_coordinates: g->options.toggle_coordinates(); break;
+    case command::toggle_fog: g->options.toggle_fog_of_war(g->game.get_whose_turn()); break;
   }
   if (g->cursor_x < 0) g->cursor_x = 0;
   if (g->cursor_y < 0) g->cursor_y = 0;
@@ -245,6 +247,7 @@ void handle_key(const std::string& k)
   else if (k == "a" || k == "A" || k == "ArrowLeft") process_command(command::left);
   else if (k == "q" || k == "Q" || k == "e" || k == "E" || k == " ") process_command(command::select);
   else if (k == "c" || k == "C") process_command(command::toggle_coordinates);
+  else if (k == "f" || k == "F") process_command(command::toggle_fog);
   else if (k == "Enter") process_command(command::ok);
 }
 
@@ -282,6 +285,8 @@ void draw_game()
   const chess_board& board = g->game.GetBoard();
   const std::vector<std::vector<bool>> in_sight = g->game.GetInSight();
 
+  const bool has_fog{g->options.has_fog_of_war(g->game.get_whose_turn())};
+
   for (int y = 0; y != 8; ++y)
   {
     for (int x = 0; x != 8; ++x)
@@ -289,7 +294,7 @@ void draw_game()
       const int sx{cg.get_x(x)};
       const int sy{cg.get_y(y)};
       draw_sprite((x + y) % 2 == 0 ? "d" : "l", sx, sy);
-      if (!in_sight[y][x])
+      if (has_fog && !in_sight[y][x])
       {
         draw_sprite("qm", sx, sy);
         continue;
@@ -314,14 +319,14 @@ void draw_game()
     }
   }
   draw_outline(cg.get_x(g->cursor_x), cg.get_y(g->cursor_y), 4, "rgb(255,0,0)");
-  if (g->shows_coordinates) draw_coordinates();
+  if (g->options.shows_coordinates()) draw_coordinates();
 }
 
 EM_BOOL on_key_down(int, const EmscriptenKeyboardEvent* e, void*)
 {
   const std::string k{e->key};
-  // Holding C toggles the coordinates only once, Ctrl-C and such are not for the game
-  if ((k == "c" || k == "C") && (e->repeat || e->ctrlKey || e->metaKey)) return EM_FALSE;
+  // Holding C or F toggles only once, Ctrl-C and such are not for the game
+  if ((k == "c" || k == "C" || k == "f" || k == "F") && (e->repeat || e->ctrlKey || e->metaKey)) return EM_FALSE;
   handle_key(k);
   redraw();
   // Prevent the arrow keys and space from scrolling the page
