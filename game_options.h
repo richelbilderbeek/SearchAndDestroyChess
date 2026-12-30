@@ -20,8 +20,15 @@ public:
   /// Show the coordinates of the squares if these are hidden, hide these otherwise
   void toggle_coordinates() noexcept { m_shows_coordinates = !m_shows_coordinates; }
 
+  /// Determine if the captured pieces are shown
+  bool shows_captures() const noexcept { return m_shows_captures; }
+
+  /// Show the captured pieces if these are hidden, hide these otherwise
+  void toggle_captures() noexcept { m_shows_captures = !m_shows_captures; }
+
   private:
   bool m_black_sees_fog = true;
+  bool m_shows_captures = false;
   bool m_shows_coordinates = false;
   bool m_white_sees_fog = true;
 };

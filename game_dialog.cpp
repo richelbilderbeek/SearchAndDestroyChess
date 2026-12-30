@@ -338,6 +338,35 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
   window.draw(s);
 
   if (m_options.shows_coordinates()) draw_coordinates(window);
+  if (m_options.shows_captures()) draw_captures(window);
+}
+
+void game_dialog::draw_captures(sf::RenderWindow& window) const
+{
+  //A band over the middle of the board: the captured white pieces
+  //are in the top row, the captured black pieces in the bottom row
+  const int board_size = std::min(m_window_width, m_window_height);
+  const int piece_size = board_size / 16; //Per color, at most 16 pieces can be captured
+  const int top = (board_size / 2) - piece_size;
+  sf::RectangleShape band(sf::Vector2f(board_size, 2 * piece_size));
+  band.setPosition(0, top);
+  band.setFillColor(sf::Color(128, 128, 128));
+  window.draw(band);
+
+  int n_white = 0;
+  int n_black = 0;
+  for (const chess_piece& piece: m_game.GetCaptures())
+  {
+    const bool is_white = piece.GetColor() == piece_color::white;
+    int& column = is_white ? n_white : n_black;
+    sf::Sprite sprite;
+    sprite.setTexture(m_textures.get(piece.GetType(), piece.GetColor()));
+    sprite.setPosition(column * piece_size, is_white ? top : top + piece_size);
+    const double scale = piece_size / 129.0; //The images are 129x129
+    sprite.setScale(sf::Vector2f(scale, scale));
+    window.draw(sprite);
+    ++column;
+  }
 }
 
 void game_dialog::draw_coordinates(sf::RenderWindow& window) const
@@ -451,6 +480,9 @@ void game_dialog::process_command(const command c)
       break;
     case command::toggle_coordinates:
       m_options.toggle_coordinates();
+      break;
+    case command::toggle_captures:
+      m_options.toggle_captures();
       break;
     case command::toggle_fog:
       m_options.toggle_fog_of_war(m_game.get_whose_turn());

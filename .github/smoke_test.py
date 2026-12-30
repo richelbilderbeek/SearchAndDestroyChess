@@ -39,6 +39,13 @@ with sync_playwright() as p:
     page.keyboard.press("f")
     time.sleep(0.5)
     with_fog = canvas.screenshot()
+    # Show and hide the captured pieces
+    page.keyboard.press("p")
+    time.sleep(0.5)
+    with_captures = canvas.screenshot()
+    page.keyboard.press("p")
+    time.sleep(0.5)
+    without_captures = canvas.screenshot()
     # Select a pawn of white, then move it forward
     square = box["width"] / 8
     page.mouse.click(box["x"] + 4.5 * square, box["y"] + 6.5 * square)
@@ -60,6 +67,10 @@ if after_start == without_fog:
     sys.exit("Pressing F did not remove the fog")
 if after_start != with_fog:
     sys.exit("Pressing F again did not bring back the fog")
+if after_start == with_captures:
+    sys.exit("Pressing P did not show the captured pieces")
+if after_start != without_captures:
+    sys.exit("Pressing P again did not hide the captured pieces")
 if after_start == after_move:
     sys.exit("Moving a pawn did not change the game")
 print("OK")

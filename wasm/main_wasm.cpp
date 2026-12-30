@@ -231,6 +231,7 @@ void process_command(const command c)
     case command::select: do_select(g->cursor_x, g->cursor_y); break;
     case command::ok: break;
     case command::toggle_coordinates: g->options.toggle_coordinates(); break;
+    case command::toggle_captures: g->options.toggle_captures(); break;
     case command::toggle_fog: g->options.toggle_fog_of_war(g->game.get_whose_turn()); break;
   }
   if (g->cursor_x < 0) g->cursor_x = 0;
@@ -248,6 +249,7 @@ void handle_key(const std::string& k)
   else if (k == "q" || k == "Q" || k == "e" || k == "E" || k == " ") process_command(command::select);
   else if (k == "c" || k == "C") process_command(command::toggle_coordinates);
   else if (k == "f" || k == "F") process_command(command::toggle_fog);
+  else if (k == "p" || k == "P") process_command(command::toggle_captures);
   else if (k == "Enter") process_command(command::ok);
 }
 
@@ -276,6 +278,27 @@ void draw_coordinates()
     const std::string rank(1, static_cast<char>('1' + i));
     js_draw_label(file.c_str(), ((cg.get_x(i) + 1) * block_size) - w, window_size - h, w, h);
     js_draw_label(rank.c_str(), 0, cg.get_y(i) * block_size, w, h);
+  }
+}
+
+void draw_captures()
+{
+  // A band over the middle of the board: the captured white pieces
+  // are in the top row, the captured black pieces in the bottom row
+  constexpr int piece_size{window_size / 16};
+  constexpr int top{(window_size / 2) - piece_size};
+  js_fill_rect(0, top, window_size, 2 * piece_size, "rgb(128,128,128)");
+  int n_white{0};
+  int n_black{0};
+  for (const chess_piece& piece: g->game.GetCaptures())
+  {
+    const bool is_white{piece.GetColor() == piece_color::white};
+    int& column = is_white ? n_white : n_black;
+    js_draw_sprite(
+      get_piece_name(piece).c_str(),
+      column * piece_size, is_white ? top : top + piece_size, piece_size
+    );
+    ++column;
   }
 }
 
@@ -320,13 +343,14 @@ void draw_game()
   }
   draw_outline(cg.get_x(g->cursor_x), cg.get_y(g->cursor_y), 4, "rgb(255,0,0)");
   if (g->options.shows_coordinates()) draw_coordinates();
+  if (g->options.shows_captures()) draw_captures();
 }
 
 EM_BOOL on_key_down(int, const EmscriptenKeyboardEvent* e, void*)
 {
   const std::string k{e->key};
-  // Holding C or F toggles only once, Ctrl-C and such are not for the game
-  if ((k == "c" || k == "C" || k == "f" || k == "F") && (e->repeat || e->ctrlKey || e->metaKey)) return EM_FALSE;
+  // Holding C, F or P toggles only once, Ctrl-C and such are not for the game
+  if ((k == "c" || k == "C" || k == "f" || k == "F" || k == "p" || k == "P") && (e->repeat || e->ctrlKey || e->metaKey)) return EM_FALSE;
   handle_key(k);
   redraw();
   // Prevent the arrow keys and space from scrolling the page

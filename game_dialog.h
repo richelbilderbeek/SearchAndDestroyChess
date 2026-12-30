@@ -44,6 +44,7 @@ private:
     const bool inSight,
     const chess_piece& piece
   ) const;
+  void draw_captures(sf::RenderWindow& window) const;
   void draw_coordinates(sf::RenderWindow& window) const;
   void draw_game(sf::RenderWindow& window) const;
   void draw_player_won(sf::RenderWindow& window, const int player) const;

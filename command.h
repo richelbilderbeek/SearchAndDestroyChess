@@ -10,7 +10,8 @@ enum class command
   select,
   ok,
   toggle_coordinates,
-  toggle_fog
+  toggle_fog,
+  toggle_captures
 };
 
 #endif // COMMAND_H
