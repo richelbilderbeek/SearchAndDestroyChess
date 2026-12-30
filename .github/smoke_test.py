@@ -25,6 +25,13 @@ with sync_playwright() as p:
     page.keyboard.press("Enter")
     time.sleep(1)
     after_start = canvas.screenshot()
+    # Show and hide the coordinates of the squares
+    page.keyboard.press("c")
+    time.sleep(0.5)
+    with_coordinates = canvas.screenshot()
+    page.keyboard.press("c")
+    time.sleep(0.5)
+    without_coordinates = canvas.screenshot()
     # Select a pawn of white, then move it forward
     square = box["width"] / 8
     page.mouse.click(box["x"] + 4.5 * square, box["y"] + 6.5 * square)
@@ -38,6 +45,10 @@ if errors:
     sys.exit(f"Page errors: {errors}")
 if at_start == after_start:
     sys.exit("Starting the turn did not change the game")
+if after_start == with_coordinates:
+    sys.exit("Pressing C did not show the coordinates")
+if after_start != without_coordinates:
+    sys.exit("Pressing C again did not hide the coordinates")
 if after_start == after_move:
     sys.exit("Moving a pawn did not change the game")
 print("OK")

@@ -65,6 +65,18 @@ EM_JS(void, js_fill_rect, (int x, int y, int w, int h, const char* color), {
   Module.ctx.fillRect(x, y, w, h);
 });
 
+// Draw a character in white on black, so that it can be read on any square
+EM_JS(void, js_draw_label, (const char* text, int x, int y, int w, int h), {
+  const ctx = Module.ctx;
+  ctx.fillStyle = "black";
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "white";
+  ctx.font = "bold 15px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(UTF8ToString(text), x + w / 2, y + h / 2);
+});
+
 EM_JS(void, js_stroke_rect, (int x, int y, int w, int h, int thickness, const char* color), {
   Module.ctx.strokeStyle = UTF8ToString(color);
   Module.ctx.lineWidth = thickness;
@@ -82,6 +94,7 @@ struct web_game
   int cursor_y{3};
   int select_x{-1};
   int select_y{-1};
+  bool shows_coordinates{false};
   std::string last_status;
 };
 
@@ -216,6 +229,7 @@ void process_command(const command c)
     case command::up: g->cursor_y += d; break;
     case command::select: do_select(g->cursor_x, g->cursor_y); break;
     case command::ok: break;
+    case command::toggle_coordinates: g->shows_coordinates = !g->shows_coordinates; break;
   }
   if (g->cursor_x < 0) g->cursor_x = 0;
   if (g->cursor_y < 0) g->cursor_y = 0;
@@ -230,6 +244,7 @@ void handle_key(const std::string& k)
   else if (k == "s" || k == "S" || k == "ArrowDown") process_command(command::down);
   else if (k == "a" || k == "A" || k == "ArrowLeft") process_command(command::left);
   else if (k == "q" || k == "Q" || k == "e" || k == "E" || k == " ") process_command(command::select);
+  else if (k == "c" || k == "C") process_command(command::toggle_coordinates);
   else if (k == "Enter") process_command(command::ok);
 }
 
@@ -244,6 +259,21 @@ void draw_outline(const int screen_x, const int screen_y, const int thickness, c
     screen_x * block_size, screen_y * block_size,
     block_size, block_size, thickness, color
   );
+}
+
+void draw_coordinates()
+{
+  constexpr int w{14};
+  constexpr int h{18};
+  const coordinat_getter cg(g->game.get_whose_turn());
+  for (int i = 0; i != 8; ++i)
+  {
+    // The files, 'a' to 'h', are at the bottom, the ranks, '1' to '8', are at the left
+    const std::string file(1, static_cast<char>('a' + i));
+    const std::string rank(1, static_cast<char>('1' + i));
+    js_draw_label(file.c_str(), ((cg.get_x(i) + 1) * block_size) - w, window_size - h, w, h);
+    js_draw_label(rank.c_str(), 0, cg.get_y(i) * block_size, w, h);
+  }
 }
 
 void draw_game()
@@ -284,11 +314,14 @@ void draw_game()
     }
   }
   draw_outline(cg.get_x(g->cursor_x), cg.get_y(g->cursor_y), 4, "rgb(255,0,0)");
+  if (g->shows_coordinates) draw_coordinates();
 }
 
 EM_BOOL on_key_down(int, const EmscriptenKeyboardEvent* e, void*)
 {
   const std::string k{e->key};
+  // Holding C toggles the coordinates only once, Ctrl-C and such are not for the game
+  if ((k == "c" || k == "C") && (e->repeat || e->ctrlKey || e->metaKey)) return EM_FALSE;
   handle_key(k);
   redraw();
   // Prevent the arrow keys and space from scrolling the page

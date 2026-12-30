@@ -1,9 +1,11 @@
 #include "game_dialog.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <ctime>
 #include <cassert>
+#include <map>
 #include <vector>
 #include <stdexcept>
 
@@ -14,6 +16,63 @@
 #include "chess_board.h"
 #include "chess_piece.h"
 #include "coordinat_getter.h"
+
+namespace {
+
+//A character is drawn as 5x7 dots, with one empty dot around it
+constexpr int label_dot_size{2};
+constexpr int label_width{7 * label_dot_size};
+constexpr int label_height{9 * label_dot_size};
+
+///The dots of the characters 'a' to 'h' and '1' to '8'.
+///Each character has 7 rows, the lowest 5 bits of a row are its dots
+const std::map<char, std::array<int, 7>>& get_label_dots()
+{
+  static const std::map<char, std::array<int, 7>> dots
+  {
+    { 'a', { 0x00, 0x00, 0x0e, 0x01, 0x0f, 0x11, 0x0f } },
+    { 'b', { 0x10, 0x10, 0x1e, 0x11, 0x11, 0x11, 0x1e } },
+    { 'c', { 0x00, 0x00, 0x0e, 0x11, 0x10, 0x11, 0x0e } },
+    { 'd', { 0x01, 0x01, 0x0f, 0x11, 0x11, 0x11, 0x0f } },
+    { 'e', { 0x00, 0x00, 0x0e, 0x11, 0x1f, 0x10, 0x0e } },
+    { 'f', { 0x06, 0x09, 0x08, 0x1c, 0x08, 0x08, 0x08 } },
+    { 'g', { 0x00, 0x0f, 0x11, 0x11, 0x0f, 0x01, 0x0e } },
+    { 'h', { 0x10, 0x10, 0x16, 0x19, 0x11, 0x11, 0x11 } },
+    { '1', { 0x04, 0x0c, 0x04, 0x04, 0x04, 0x04, 0x0e } },
+    { '2', { 0x0e, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1f } },
+    { '3', { 0x1f, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0e } },
+    { '4', { 0x02, 0x06, 0x0a, 0x12, 0x1f, 0x02, 0x02 } },
+    { '5', { 0x1f, 0x10, 0x1e, 0x01, 0x01, 0x11, 0x0e } },
+    { '6', { 0x06, 0x08, 0x10, 0x1e, 0x11, 0x11, 0x0e } },
+    { '7', { 0x1f, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08 } },
+    { '8', { 0x0e, 0x11, 0x11, 0x0e, 0x11, 0x11, 0x0e } }
+  };
+  return dots;
+}
+
+///Draw a character in white on black, so that it can be read on any square
+void draw_label(sf::RenderWindow& window, const char c, const int left, const int top)
+{
+  sf::RectangleShape background(sf::Vector2f(label_width, label_height));
+  background.setPosition(left, top);
+  background.setFillColor(sf::Color::Black);
+  window.draw(background);
+
+  sf::RectangleShape dot(sf::Vector2f(label_dot_size, label_dot_size));
+  dot.setFillColor(sf::Color::White);
+  const std::array<int, 7>& rows = get_label_dots().at(c);
+  for (int y=0; y!=7; ++y)
+  {
+    for (int x=0; x!=5; ++x)
+    {
+      if ((rows[y] & (0x10 >> x)) == 0) continue;
+      dot.setPosition(left + ((x + 1) * label_dot_size), top + ((y + 1) * label_dot_size));
+      window.draw(dot);
+    }
+  }
+}
+
+} //~namespace
 
 game_dialog::game_dialog(
   const int window_width,
@@ -277,6 +336,31 @@ void game_dialog::draw_game(sf::RenderWindow& window) const
   s.setOutlineColor(sf::Color::Red);
   s.setFillColor(sf::Color::Transparent);
   window.draw(s);
+
+  if (m_options.shows_coordinates()) draw_coordinates(window);
+}
+
+void game_dialog::draw_coordinates(sf::RenderWindow& window) const
+{
+  const int block_size = std::min(m_window_width, m_window_height) / 8;
+  const coordinat_getter coordinatGetter(m_game.get_whose_turn());
+  for (int i=0; i!=8; ++i)
+  {
+    //The files, 'a' to 'h', are at the bottom right of the squares at the bottom
+    draw_label(
+      window,
+      static_cast<char>('a' + i),
+      ((coordinatGetter.get_x(i) + 1) * block_size) - label_width,
+      (8 * block_size) - label_height
+    );
+    //The ranks, '1' to '8', are at the top left of the squares at the left
+    draw_label(
+      window,
+      static_cast<char>('1' + i),
+      0,
+      coordinatGetter.get_y(i) * block_size
+    );
+  }
 }
 
 void game_dialog::draw_player_won(sf::RenderWindow& window, const int player) const
@@ -364,6 +448,9 @@ void game_dialog::process_command(const command c)
     case command::ok:
       //This happens by accident, when someone presses enter
       //for a new screen
+      break;
+    case command::toggle_coordinates:
+      m_options.toggle_coordinates();
       break;
   }
 }

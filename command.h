@@ -8,7 +8,8 @@ enum class command
   down,
   left,
   select,
-  ok
+  ok,
+  toggle_coordinates
 };
 
 #endif // COMMAND_H

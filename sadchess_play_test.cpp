@@ -50,6 +50,22 @@ BOOST_AUTO_TEST_CASE(sadchess_random_games_are_played_to_the_end)
   }
 }
 
+BOOST_AUTO_TEST_CASE(sadchess_coordinates_can_be_shown_and_hidden)
+{
+  sf::RenderWindow window(sf::VideoMode(640, 640), "test");
+  game_dialog d(640, 640);
+  d.add_command(command::ok);
+  d.tick();
+  BOOST_CHECK(!d.get_options().shows_coordinates());
+  d.add_command(command::toggle_coordinates);
+  d.tick();
+  BOOST_CHECK(d.get_options().shows_coordinates());
+  d.draw(window);
+  d.add_command(command::toggle_coordinates);
+  d.tick();
+  BOOST_CHECK(!d.get_options().shows_coordinates());
+}
+
 BOOST_AUTO_TEST_CASE(sadchess_dialog_is_played_with_mouse_and_commands)
 {
   std::srand(42);

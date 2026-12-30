@@ -21,6 +21,7 @@ int main()
     "SearchAndDestroyChess",
     sf::Style::Titlebar | sf::Style::Close
   );
+  window.setKeyRepeatEnabled(false);
   sf::Clock clock;
   while(window.isOpen())
   {
@@ -32,6 +33,10 @@ int main()
       {
         case sf::Event::Closed:
           window.close();
+          break;
+        case sf::Event::KeyPressed:
+          //Use the event, so that holding the key toggles only once
+          if (event.key.code == sf::Keyboard::C) g.add_command(command::toggle_coordinates);
           break;
         default:
           break;

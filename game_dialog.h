@@ -19,6 +19,7 @@ public:
   void add_command(const command c);
   void click_mouse(const int x, const int y);
   void draw(sf::RenderWindow& window);
+  const game_options& get_options() const noexcept { return m_options; }
   piece_color get_whose_turn() const { return m_game.get_whose_turn(); }
   void tick();
 
@@ -43,6 +44,7 @@ private:
     const bool inSight,
     const chess_piece& piece
   ) const;
+  void draw_coordinates(sf::RenderWindow& window) const;
   void draw_game(sf::RenderWindow& window) const;
   void draw_player_won(sf::RenderWindow& window, const int player) const;
   void draw_start_turn(sf::RenderWindow& window) const;
